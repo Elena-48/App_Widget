@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
+// **IMPORTACIÓN NUEVA**
+import 'package:home_widget/home_widget.dart';
 
+import 'home_screen.dart';
 import 'news_data.dart';
 
+// ... (resto de imports)
 class ArticleScreen extends StatefulWidget {
   final NewsArticle article;
 
@@ -12,22 +16,49 @@ class ArticleScreen extends StatefulWidget {
 }
 
 class _ArticleScreenState extends State<ArticleScreen> {
+  // **NUEVO:** Agrega esta GlobalKey para obtener el contexto y el tamaño del widget.
+  final _globalKey = GlobalKey();
+  // **NUEVO:** Almacena la ruta de la imagen generada.
+  String? imagePath;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.article.title),
+        title: Text(widget.article.title!),
+        // Mantén tu estilo si aplica
         titleTextStyle: const TextStyle(
           fontSize: 16,
           fontWeight: FontWeight.bold,
           color: Colors.black,
         ),
       ),
+      // **NUEVO:** Botón para renderizar el widget y actualizar el HomeScreen
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Updating home screen widget...')),
-          );
+        // lib/article_screen.dart - Bloque onPressed FINALÍSIMO Y CORREGIDO
+        // lib/article_screen.dart - Bloque onPressed FINAL
+        onPressed: () async {
+          // Aseguramos que el contexto existe.
+          if (_globalKey.currentContext != null) {
+            var path = await HomeWidget.renderFlutterWidget(
+              // Argumento 1 (Posicional): El Widget
+              const LineChart(),
+
+              // ¡CORRECCIÓN! Usamos el nombre de parámetro más moderno: imageName
+              key: 'filename',
+
+              // Mantenemos la sintaxis antigua que tu compilador acepta
+              logicalSize: _globalKey.currentContext!.size!,
+
+              pixelRatio: MediaQuery.of(
+                _globalKey.currentContext!,
+              ).devicePixelRatio,
+            );
+            setState(() {
+              imagePath = path as String?;
+            });
+          }
+          updateHeadline(widget.article);
         },
         label: const Text('Update Homescreen'),
       ),
@@ -35,13 +66,17 @@ class _ArticleScreenState extends State<ArticleScreen> {
         padding: const EdgeInsets.all(16.0),
         children: [
           Text(
-            widget.article.description,
+            widget.article.description!,
             style: Theme.of(context).textTheme.titleMedium,
           ),
           const SizedBox(height: 20.0),
           Text(widget.article.articleText!),
           const SizedBox(height: 20.0),
-          const Center(child: LineChart()),
+          Center(
+            // **NUEVO:** Asigna la clave al widget que queremos capturar.
+            key: _globalKey,
+            child: const LineChart(),
+          ),
           const SizedBox(height: 20.0),
           Text(widget.article.articleText!),
         ],
